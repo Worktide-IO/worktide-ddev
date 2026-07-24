@@ -1,0 +1,32 @@
+# Customer portal SPA (worktide-portal) as a dedicated dev container inside the
+# single Worktide DDEV project. See docker-compose.frontend-web.yaml for the
+# rationale. Uses pnpm/corepack (not npm) — the reason each frontend gets its own
+# container instead of sharing the PHP web container.
+#
+# Exposed on :443 at the bare host — vite hmr.clientPort=443 and the backend's
+# PORTAL_BASE_URL both point there, so this is the canonical (and now only) URL:
+# https://worktide-portal.ddev.site. (The old separate-project :5174 URL is gone;
+# DDEV can't map one container port to two router ports without a Traefik
+# duplicate-key clash.) Repo bind-mounted from ${DDEV_APPROOT}/portal.
+services:
+  frontend-portal:
+    image: node:22
+    container_name: ddev-${DDEV_SITENAME}-frontend-portal
+    restart: "no"
+    labels:
+      com.ddev.site-name: ${DDEV_SITENAME}
+      com.ddev.approot: ${DDEV_APPROOT}
+    expose:
+      - "5174"
+    working_dir: /app
+    # `corepack enable` installs persistent pnpm shims on PATH (the raw node:22
+    # image doesn't have them; the old setup relied on ddev's corepack_enable).
+    # pnpm then self-provisions the version pinned in package.json's
+    # packageManager field. Without this, a bare `pnpm dev` exits 127.
+    command: bash -c 'corepack enable; CI=true pnpm install --frozen-lockfile; CI=true pnpm dev'
+    environment:
+      - VIRTUAL_HOST=worktide-portal.ddev.site
+      - HTTP_EXPOSE=80:5174
+      - HTTPS_EXPOSE=443:5174
+    volumes:
+      - ${DDEV_APPROOT}/portal:/app

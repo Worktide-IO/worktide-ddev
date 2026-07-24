@@ -1,0 +1,8 @@
+# The three application repos are nested here but each is its own git repo,
+# cloned/updated independently — never tracked by this umbrella infra repo.
+/api/
+/web/
+/portal/
+
+# DDEV-generated local dev SQLite (was ignored in the old backend repo too)
+.ddev/db.sqlite3

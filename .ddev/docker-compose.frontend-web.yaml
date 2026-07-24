@@ -1,0 +1,28 @@
+# Staff SPA (worktide-web) as a dedicated dev container inside the single
+# Worktide DDEV project. Formerly its own DDEV project; merged so one
+# `ddev start` brings up backend + both frontends. Served at its original
+# host https://worktide-web.ddev.site (Traefik routes by host; :443 is free on
+# this hostname because the web container owns :443 only on worktide.ddev.site).
+#
+# The repo is the web/ sub-dir of the project root (${DDEV_APPROOT}/web) and is
+# bind-mounted read/write into this container. The vite command is the same one
+# the old worktide-web/.ddev/config.yaml ran as a web_extra_daemon.
+services:
+  frontend-web:
+    image: node:22
+    container_name: ddev-${DDEV_SITENAME}-frontend-web
+    restart: "no"
+    labels:
+      com.ddev.site-name: ${DDEV_SITENAME}
+      com.ddev.approot: ${DDEV_APPROOT}
+    expose:
+      - "5173"
+    working_dir: /app
+    command: bash -c 'npm install --no-package-lock 2>/dev/null; npx vite --host 0.0.0.0 --port 5173'
+    environment:
+      - VIRTUAL_HOST=worktide-web.ddev.site
+      - HTTP_EXPOSE=80:5173
+      # Canonical: https://worktide-web.ddev.site — matches vite hmr.clientPort=443.
+      - HTTPS_EXPOSE=443:5173
+    volumes:
+      - ${DDEV_APPROOT}/web:/app

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+## Description: Clone the three Worktide app repos (api/web/portal) into place
+## Usage: get-repos
+## Example: "ddev get-repos"
+
+exec "${DDEV_APPROOT}/setup.sh"
