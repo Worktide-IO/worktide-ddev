@@ -18,7 +18,7 @@ services:
     expose:
       - "5173"
     working_dir: /app
-    command: bash -c 'npm install --no-package-lock 2>/dev/null; npx vite --host 0.0.0.0 --port 5173'
+    command: bash -c 'npm install --no-package-lock --legacy-peer-deps; npx vite --host 0.0.0.0 --port 5173'
     environment:
       - VIRTUAL_HOST=worktide-web.ddev.site
       - HTTP_EXPOSE=80:5173
