@@ -23,6 +23,18 @@ xdebug_enabled: false
 additional_hostnames: []
 additional_fqdns:
     - api.worktide.ddev.site
+
+# Auto-register the SPA hostnames in /etc/hosts on every start (idempotent). On
+# machines that resolve *.ddev.site via /etc/hosts (no wildcard DNS), the two SPA
+# hosts are otherwise not resolvable -- DDEV only auto-registers the primary +
+# additional_fqdns hosts. First start after cloning prompts once for sudo; after
+# that this is a no-op. Kept OUT of additional_hostnames on purpose: listing them
+# lets the web container's longer Traefik rule outrank the per-host frontend
+# routers -> Apache 404. Routing stays via each frontend service's VIRTUAL_HOST.
+hooks:
+    post-start:
+        - exec-host: "ddev-hostname worktide-web.ddev.site 127.0.0.1"
+        - exec-host: "ddev-hostname worktide-portal.ddev.site 127.0.0.1"
 database:
     type: mysql
     version: "8.0"
