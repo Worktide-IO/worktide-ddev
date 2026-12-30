@@ -3,7 +3,9 @@
 # the ddev-router at https://<project>.ddev.site:9002. Dev credentials only.
 services:
   minio:
-    image: minio/minio:latest
+    # minio/minio left Docker Hub (pull denied since late 2026); pgsty is a
+    # maintained community build of the same server, ships mc for the healthcheck.
+    image: pgsty/minio:latest
     container_name: ddev-${DDEV_SITENAME}-minio
     restart: "no"
     labels:
@@ -29,7 +31,7 @@ services:
 
   # One-shot: waits for MinIO, then creates the "worktide" bucket.
   minio-init:
-    image: minio/mc:latest
+    image: pgsty/mc:latest
     container_name: ddev-${DDEV_SITENAME}-minio-init
     restart: "no"
     labels:
