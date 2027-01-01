@@ -1,0 +1,23 @@
+# Gotenberg renders sales document PDFs from HTML (Chromium). The API reaches it
+# at http://gotenberg:3000 (GOTENBERG_URL); it needs no outbound network and no
+# public port. Empty GOTENBERG_URL = PDFs unavailable, the rest keeps working.
+services:
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    container_name: ddev-${DDEV_SITENAME}-gotenberg
+    restart: "no"
+    labels:
+      com.ddev.site-name: ${DDEV_SITENAME}
+      com.ddev.approot: ${DDEV_APPROOT}
+    expose:
+      - "3000"
+    command:
+      - gotenberg
+      - --chromium-disable-javascript=true
+      - --chromium-allow-list=^file:///tmp/.*
+      - --api-timeout=60s
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
